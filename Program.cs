@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 namespace AFNEpsilonEvaluator
 {
@@ -9,179 +10,153 @@ namespace AFNEpsilonEvaluator
             Console.WriteLine("=== EVALUADOR DE EXPRESIONES REGULARES MEDIANTE AFN-ε ===");
             Console.WriteLine("Autómatas y Compiladores\n");
 
-            // Ejemplo 1: AFN-ε que acepta (aa*|bb*)c - basado en los PDFs
-            EjemploAFNExpresionRegular1();
-
-            Console.WriteLine("\n" + new string('=', 80) + "\n");
-
-            // Ejemplo 2: AFN-ε que acepta a*b+ (una o más b's precedidas por cero o más a's)
-            EjemploAFNExpresionRegular2();
-
-            Console.WriteLine("\n" + new string('=', 80) + "\n");
-
-            // Ejemplo 3: AFN-ε más complejo con múltiples transiciones épsilon
-            EjemploAFNComplejoConEpsilon();
-
-            Console.WriteLine("\nPresiona cualquier tecla para continuar...");
-            Console.ReadKey();
-        }
-
-        /// <summary>
-        /// Ejemplo 1: AFN-ε que acepta (aa*|bb*)c
-        /// Basado en el ejemplo de la Sesión 5 de los PDFs
-        /// </summary>
-        static void EjemploAFNExpresionRegular1()
-        {
-            Console.WriteLine("EJEMPLO 1: AFN-ε que acepta la expresión regular (aa*|bb*)c");
-            Console.WriteLine("Esta expresión acepta palabras que:");
-            Console.WriteLine("- Empiecen con 'a' seguida de cero o más 'a', terminando en 'c'");
-            Console.WriteLine("- O empiecen con 'b' seguida de cero o más 'b', terminando en 'c'");
-            Console.WriteLine();
-
-            // Crear instancia del AFN-ε usando '#' como símbolo épsilon
             AFNEpsilon afn = new AFNEpsilon('#');
+            bool continuar = true;
 
-            // Definir el quíntuplo paso a paso
-            Console.WriteLine("Definiendo el AFN-ε...");
-
-            // K: Conjunto de estados
-            bool estadosOK = afn.AgregarEstados(new string[] { "q0", "q1", "q2", "q3", "q4", "q5", "q6" });
-            Console.WriteLine($"Estados agregados: {(estadosOK ? "✓" : "✗")}");
-
-            // Σ: Alfabeto
-            bool alfabetoOK = afn.DefinirAlfabeto(new char[] { 'a', 'b', 'c' });
-            Console.WriteLine($"Alfabeto definido: {(alfabetoOK ? "✓" : "✗")}");
-
-            // δ: Función de transición
-            Console.WriteLine("Agregando transiciones...");
-            afn.AgregarTransicion("q0", '#', "q1"); // épsilon a rama aa*
-            afn.AgregarTransicion("q0", '#', "q3"); // épsilon a rama bb*
-            
-            // Rama aa*
-            afn.AgregarTransicion("q1", 'a', "q2");
-            afn.AgregarTransicion("q2", 'a', "q2"); // bucle para a*
-            afn.AgregarTransicion("q2", '#', "q5"); // épsilon a estado común
-            
-            // Rama bb*
-            afn.AgregarTransicion("q3", 'b', "q4");
-            afn.AgregarTransicion("q4", 'b', "q4"); // bucle para b*
-            afn.AgregarTransicion("q4", '#', "q5"); // épsilon a estado común
-            
-            // Transición final
-            afn.AgregarTransicion("q5", 'c', "q6");
-
-            // s: Estado inicial
-            bool inicialOK = afn.DefinirEstadoInicial("q0");
-            Console.WriteLine($"Estado inicial definido: {(inicialOK ? "✓" : "✗")}");
-
-            // F: Estados finales
-            bool finalesOK = afn.DefinirEstadosFinales(new string[] { "q6" });
-            Console.WriteLine($"Estados finales definidos: {(finalesOK ? "✓" : "✗")}");
-
-            Console.WriteLine($"\nQuíntuplo completo: {(afn.QuintuploCompleto ? "✓ SÍ" : "✗ NO")}");
-            Console.WriteLine(afn.ObtenerInformacionQuintuplo());
-
-            // Mostrar tabla de transiciones
-            afn.ImprimirTablaTransiciones();
-
-            // Probar palabras
-            Console.WriteLine("\n=== PRUEBAS DE PALABRAS ===");
-            string[] palabrasPrueba = { "ac", "aac", "aaac", "bc", "bbc", "bbbc", "abc", "abbc", "c", "" };
-            
-            foreach (string palabra in palabrasPrueba)
+            while (continuar)
             {
-                char resultado = afn.EvaluarPalabra(palabra);
-                string palabraStr = string.IsNullOrEmpty(palabra) ? "ε (vacía)" : $"\"{palabra}\"";
-                string estadoStr = InterpretarResultado(resultado);
-                Console.WriteLine($"Palabra {palabraStr,-12} -> {resultado} ({estadoStr})");
+                Console.WriteLine("\n" + new string('=', 60));
+                Console.WriteLine("OPCIONES:");
+                Console.WriteLine("1. Definir nuevo AFN-ε");
+                Console.WriteLine("2. Evaluar palabras");
+                Console.WriteLine("3. Mostrar tabla de transiciones");
+                Console.WriteLine("4. Mostrar información del quíntuplo");
+                Console.WriteLine("5. Limpiar autómata");
+                Console.WriteLine("6. Salir");
+                Console.WriteLine(new string('=', 60));
+                Console.Write("Seleccione una opción (1-6): ");
+
+                string opcion = Console.ReadLine();
+                Console.WriteLine();
+
+                switch (opcion)
+                {
+                    case "1":
+                        DefinirAFNInteractivo(afn);
+                        break;
+                    case "2":
+                        EvaluarPalabras(afn);
+                        break;
+                    case "3":
+                        afn.ImprimirTablaTransiciones();
+                        break;
+                    case "4":
+                        Console.WriteLine(afn.ObtenerInformacionQuintuplo());
+                        break;
+                    case "5":
+                        afn.LimpiarAutomata();
+                        Console.WriteLine("Autómata limpiado correctamente.");
+                        break;
+                    case "6":
+                        continuar = false;
+                        Console.WriteLine("¡Hasta pronto!");
+                        break;
+                    default:
+                        Console.WriteLine("Opción inválida. Intente nuevamente.");
+                        break;
+                }
+
+                if (continuar)
+                {
+                    Console.WriteLine("\nPresiona cualquier tecla para continuar...");
+                    Console.ReadKey();
+                }
             }
         }
 
         /// <summary>
-        /// Ejemplo 2: AFN-ε que acepta a*b+
+        /// Permite al usuario definir un AFN-ε de manera interactiva
         /// </summary>
-        static void EjemploAFNExpresionRegular2()
+        static void DefinirAFNInteractivo(AFNEpsilon afn)
         {
-            Console.WriteLine("EJEMPLO 2: AFN-ε que acepta la expresión regular a*b+");
-            Console.WriteLine("Esta expresión acepta palabras que:");
-            Console.WriteLine("- Tienen cero o más 'a' seguidas de una o más 'b'");
+            Console.WriteLine("=== DEFINIR AFN-ε INTERACTIVAMENTE ===");
+            Console.WriteLine("Vamos a definir el quíntuplo (K, Σ, δ, s, F) paso a paso.\n");
+
+            // 1. Estados (K)
+            Console.Write("1. Ingrese los estados separados por comas (ej: q0,q1,q2,q3): ");
+            string estadosInput = Console.ReadLine();
+            string[] estados = estadosInput.Split(',').Select(e => e.Trim()).ToArray();
+            bool estadosOK = afn.AgregarEstados(estados);
+            Console.WriteLine($"   Estados agregados: {(estadosOK ? "✓" : "✗")}\n");
+
+            // 2. Alfabeto (Σ)
+            Console.Write("2. Ingrese los símbolos del alfabeto separados por comas (ej: a,b,c): ");
+            string alfabetoInput = Console.ReadLine();
+            char[] simbolos = alfabetoInput.Split(',').Select(s => s.Trim()[0]).ToArray();
+            bool alfabetoOK = afn.DefinirAlfabeto(simbolos);
+            Console.WriteLine($"   Alfabeto definido: {(alfabetoOK ? "✓" : "✗")}\n");
+
+            // 3. Transiciones (δ)
+            Console.WriteLine("3. Ingrese las transiciones (formato: origen,simbolo,destino)");
+            Console.WriteLine("   Para transiciones εpsilon use '#' como símbolo");
+            Console.WriteLine("   Ejemplo: q0,a,q1 o q0,#,q2 (para εpsilon)");
+            Console.WriteLine("   Escriba 'fin' cuando termine:");
+            
+            string transicion;
+            while ((transicion = Console.ReadLine()) != "fin")
+            {
+                if (string.IsNullOrWhiteSpace(transicion)) continue;
+                
+                string[] partes = transicion.Split(',').Select(p => p.Trim()).ToArray();
+                if (partes.Length == 3)
+                {
+                    bool transicionOK = afn.AgregarTransicion(partes[0], partes[1][0], partes[2]);
+                    Console.WriteLine($"   Transición {partes[0]} --{partes[1]}--> {partes[2]}: {(transicionOK ? "✓" : "✗")}");
+                }
+                else
+                {
+                    Console.WriteLine("   Formato inválido. Use: origen,simbolo,destino");
+                }
+            }
             Console.WriteLine();
 
-            AFNEpsilon afn = new AFNEpsilon('#');
+            // 4. Estado inicial (s)
+            Console.Write("4. Ingrese el estado inicial (ej: q0): ");
+            string estadoInicial = Console.ReadLine().Trim();
+            bool inicialOK = afn.DefinirEstadoInicial(estadoInicial);
+            Console.WriteLine($"   Estado inicial definido: {(inicialOK ? "✓" : "✗")}\n");
 
-            // Definir el AFN-ε
-            afn.AgregarEstados(new string[] { "q0", "q1", "q2" });
-            afn.DefinirAlfabeto(new char[] { 'a', 'b' });
-            
-            // Transiciones
-            afn.AgregarTransicion("q0", 'a', "q0"); // bucle para a*
-            afn.AgregarTransicion("q0", 'b', "q1"); // primera b obligatoria
-            afn.AgregarTransicion("q1", 'b', "q2"); // transición a estado final
-            afn.AgregarTransicion("q2", 'b', "q2"); // bucle para b+ (más b's)
-            
-            afn.DefinirEstadoInicial("q0");
-            afn.DefinirEstadosFinales(new string[] { "q2" });
+            // 5. Estados finales (F)
+            Console.Write("5. Ingrese los estados finales separados por comas (ej: q3,q4): ");
+            string finalesInput = Console.ReadLine();
+            string[] estadosFinales = finalesInput.Split(',').Select(e => e.Trim()).ToArray();
+            bool finalesOK = afn.DefinirEstadosFinales(estadosFinales);
+            Console.WriteLine($"   Estados finales definidos: {(finalesOK ? "✓" : "✗")}\n");
 
-            Console.WriteLine(afn.ObtenerInformacionQuintuplo());
-            afn.ImprimirTablaTransiciones();
-
-            Console.WriteLine("\n=== PRUEBAS DE PALABRAS ===");
-            string[] palabras = { "b", "bb", "ab", "abb", "aab", "aaabb", "a", "ba", "" };
+            // Resultado
+            Console.WriteLine($"QUÍNTUPLO COMPLETO: {(afn.QuintuploCompleto ? "✓ SÍ" : "✗ NO")}\n");
             
-            foreach (string palabra in palabras)
+            if (afn.QuintuploCompleto)
             {
-                char resultado = afn.EvaluarPalabra(palabra);
-                string palabraStr = string.IsNullOrEmpty(palabra) ? "ε (vacía)" : $"\"{palabra}\"";
-                string estadoStr = InterpretarResultado(resultado);
-                Console.WriteLine($"Palabra {palabraStr,-12} -> {resultado} ({estadoStr})");
+                Console.WriteLine(afn.ObtenerInformacionQuintuplo());
             }
         }
 
         /// <summary>
-        /// Ejemplo 3: AFN-ε más complejo con múltiples transiciones épsilon
+        /// Permite al usuario evaluar palabras de manera interactiva
         /// </summary>
-        static void EjemploAFNComplejoConEpsilon()
+        static void EvaluarPalabras(AFNEpsilon afn)
         {
-            Console.WriteLine("EJEMPLO 3: AFN-ε complejo con múltiples transiciones épsilon");
-            Console.WriteLine("AFN-ε que demuestra el uso avanzado de transiciones vacías");
-            Console.WriteLine();
+            if (!afn.QuintuploCompleto)
+            {
+                Console.WriteLine("ERROR: Debe definir el AFN-ε completo antes de evaluar palabras.");
+                Console.WriteLine("Use la opción 1 para definir el autómata.\n");
+                return;
+            }
 
-            AFNEpsilon afn = new AFNEpsilon('#');
+            Console.WriteLine("=== EVALUAR PALABRAS ===");
+            Console.WriteLine("Ingrese palabras para evaluar (una por línea)");
+            Console.WriteLine("Para palabra vacía, presione Enter sin escribir nada");
+            Console.WriteLine("Escriba 'fin' para terminar\n");
 
-            // Estados más complejos
-            afn.AgregarEstados(new string[] { "s", "p1", "p2", "p3", "f1", "f2" });
-            afn.DefinirAlfabeto(new char[] { 'x', 'y', 'z' });
-            
-            // Red de transiciones con múltiples épsilons
-            afn.AgregarTransicion("s", '#', "p1");   // épsilon inicial
-            afn.AgregarTransicion("s", '#', "p2");   // otra opción épsilon
-            afn.AgregarTransicion("p1", 'x', "p3");
-            afn.AgregarTransicion("p2", 'y', "p3");
-            afn.AgregarTransicion("p3", '#', "f1");  // épsilon a final
-            afn.AgregarTransicion("p3", 'z', "f2");  // o transición normal
-            afn.AgregarTransicion("f1", '#', "f2");  // épsilon entre finales
-            
-            afn.DefinirEstadoInicial("s");
-            afn.DefinirEstadosFinales(new string[] { "f1", "f2" });
-
-            Console.WriteLine(afn.ObtenerInformacionQuintuplo());
-            afn.ImprimirTablaTransiciones();
-
-            Console.WriteLine("\n=== PRUEBAS DE PALABRAS ===");
-            string[] palabras = { "x", "y", "xz", "yz", "z", "xy", "" };
-            
-            foreach (string palabra in palabras)
+            string palabra;
+            while ((palabra = Console.ReadLine()) != "fin")
             {
                 char resultado = afn.EvaluarPalabra(palabra);
                 string palabraStr = string.IsNullOrEmpty(palabra) ? "ε (vacía)" : $"\"{palabra}\"";
                 string estadoStr = InterpretarResultado(resultado);
-                Console.WriteLine($"Palabra {palabraStr,-12} -> {resultado} ({estadoStr})");
+                Console.WriteLine($"Palabra {palabraStr} -> {resultado} ({estadoStr})\n");
             }
-
-            // Demostrar limpieza de autómata
-            Console.WriteLine("\n=== LIMPIANDO AUTÓMATA ===");
-            afn.LimpiarAutomata();
-            Console.WriteLine($"Quíntuplo después de limpiar: {(afn.QuintuploCompleto ? "Completo" : "Incompleto")}");
         }
 
         /// <summary>

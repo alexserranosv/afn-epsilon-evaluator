@@ -8,14 +8,15 @@
 
 ## Descripción
 
-Este proyecto implementa un **evaluador de expresiones regulares** utilizando **Autómatas Finitos No Deterministas con transiciones épsilon (AFN-ε)**. La aplicación está desarrollada en **C# .NET 6** siguiendo principios de **Programación Orientada a Objetos (POO)**.
+Este proyecto implementa un **evaluador de expresiones regulares** utilizando **Autómatas Finitos No Deterministas con transiciones εpsilon (AFN-ε)**. La aplicación está desarrollada en **C# .NET 9.0** siguiendo principios de **Programación Orientada a Objetos (POO)**.
 
 El sistema permite:
-- ✅ Definir AFN-ε mediante su quíntuplo (K, Σ, Δ, s, F)
-- ✅ Evaluar palabras de entrada contra expresiones regulares
-- ✅ Implementar algoritmos de cerradura épsilon
+- ✅ Definir AFN-ε mediante su quíntuplo (K, Σ, Δ, s, F) **de forma interactiva**
+- ✅ Evaluar palabras de entrada contra expresiones regulares **con entrada del usuario**
+- ✅ Implementar algoritmos de cerradura εpsilon
 - ✅ Mostrar tablas de transiciones de estados
 - ✅ Validar elementos del quíntuplo paso a paso
+- ✅ **Interfaz de usuario interactiva por consola**
 
 ## Arquitectura del Sistema
 
@@ -99,52 +100,99 @@ CERR-ε(q) = {estados alcanzables desde q usando solo transiciones ε}
 - **`'s'`**: Satisface - Palabra aceptada por la expresión regular
 - **`'n'`**: No satisface - Palabra rechazada
 
-## Ejemplos de Uso
+## Uso Interactivo
 
-### Ejemplo 1: Expresión Regular `(aa*|bb*)c`
+### Ejecución del Programa
 
-```csharp
-AFNEpsilon afn = new AFNEpsilon('#'); // '#' como símbolo épsilon
+Al ejecutar el programa, se presenta un menú interactivo:
 
-// Definir quíntuplo
-afn.AgregarEstados(new string[] { "q0", "q1", "q2", "q3", "q4", "q5", "q6" });
-afn.DefinirAlfabeto(new char[] { 'a', 'b', 'c' });
-
-// Transiciones épsilon para unión
-afn.AgregarTransicion("q0", '#', "q1"); // rama aa*
-afn.AgregarTransicion("q0", '#', "q3"); // rama bb*
-
-// Rama aa*
-afn.AgregarTransicion("q1", 'a', "q2");
-afn.AgregarTransicion("q2", 'a', "q2"); // bucle a*
-afn.AgregarTransicion("q2", '#', "q5");
-
-// Rama bb*
-afn.AgregarTransicion("q3", 'b', "q4");
-afn.AgregarTransicion("q4", 'b', "q4"); // bucle b*
-afn.AgregarTransicion("q4", '#', "q5");
-
-// Concatenación con c
-afn.AgregarTransicion("q5", 'c', "q6");
-
-afn.DefinirEstadoInicial("q0");
-afn.DefinirEstadosFinales(new string[] { "q6" });
-
-// Evaluar palabras
-Console.WriteLine(afn.EvaluarPalabra("ac"));    // 's' - acepta
-Console.WriteLine(afn.EvaluarPalabra("bbc"));   // 's' - acepta  
-Console.WriteLine(afn.EvaluarPalabra("abc"));   // 'n' - rechaza
+```
+============================================================
+OPCIONES:
+1. Definir nuevo AFN-ε
+2. Evaluar palabras
+3. Mostrar tabla de transiciones
+4. Mostrar información del quíntuplo
+5. Limpiar autómata
+6. Salir
+============================================================
 ```
 
-### Palabras Aceptadas:
-- ✅ `"ac"`, `"aac"`, `"aaac"` (rama aa*)
-- ✅ `"bc"`, `"bbc"`, `"bbbc"` (rama bb*)
-- ❌ `"abc"`, `"c"`, `""` (no cumplen la expresión)
+### Opción 1: Definir AFN-ε Interactivamente
+
+El programa guiará al usuario paso a paso para definir el quíntuplo:
+
+#### 1. Estados (K)
+```
+1. Ingrese los estados separados por comas (ej: q0,q1,q2,q3): q0,q1,q2
+   Estados agregados: ✓
+```
+
+#### 2. Alfabeto (Σ)
+```
+2. Ingrese los símbolos del alfabeto separados por comas (ej: a,b,c): a,b
+   Alfabeto definido: ✓
+```
+
+#### 3. Transiciones (δ)
+```
+3. Ingrese las transiciones (formato: origen,simbolo,destino)
+   Para transiciones εpsilon use '#' como símbolo
+   Ejemplo: q0,a,q1 o q0,#,q2 (para εpsilon)
+   Escriba 'fin' cuando termine:
+q0,a,q1
+   Transición q0 --a--> q1: ✓
+q1,b,q2
+   Transición q1 --b--> q2: ✓
+fin
+```
+
+#### 4. Estado Inicial (s)
+```
+4. Ingrese el estado inicial (ej: q0): q0
+   Estado inicial definido: ✓
+```
+
+#### 5. Estados Finales (F)
+```
+5. Ingrese los estados finales separados por comas (ej: q3,q4): q2
+   Estados finales definidos: ✓
+```
+
+### Opción 2: Evaluar Palabras
+
+```
+=== EVALUAR PALABRAS ===
+Ingrese palabras para evaluar (una por línea)
+Para palabra vacía, presione Enter sin escribir nada
+Escriba 'fin' para terminar
+
+ab
+Palabra "ab" -> s (SATISFACE - Palabra aceptada)
+
+a
+Palabra "a" -> n (NO SATISFACE - Palabra rechazada)
+
+fin
+```
+
+### Ejemplo Completo: Expresión Regular `a*b+`
+
+**Entrada del usuario:**
+- Estados: `q0,q1,q2`
+- Alfabeto: `a,b`
+- Transiciones: `q0,a,q0`, `q0,b,q1`, `q1,b,q2`, `q2,b,q2`
+- Estado inicial: `q0`
+- Estados finales: `q2`
+
+**Palabras de prueba:**
+- ✅ `"bb"`, `"abb"`, `"aaabb"` (aceptadas)
+- ❌ `"b"`, `"ab"`, `"a"` (rechazadas)
 
 ## Compilación y Ejecución
 
 ### Requisitos
-- .NET 6.0 o superior
+- .NET 9.0 o superior
 - Windows/Linux/macOS
 
 ### Comandos
@@ -173,11 +221,13 @@ AFNEpsilonEvaluator/
 └── README.md
 ```
 
-## Ejemplos Incluidos
+## Características del Modo Interactivo
 
-1. **Expresión `(aa*|bb*)c`**: Unión de lenguajes con concatenación
-2. **Expresión `a*b+`**: Cerradura de Kleene y cerradura positiva
-3. **AFN-ε complejo**: Múltiples transiciones épsilon y estados finales
+1. **Definición guiada paso a paso**: El programa guía al usuario para definir cada componente del quíntuplo
+2. **Validación en tiempo real**: Confirmación inmediata de cada elemento agregado
+3. **Ejemplos en los prompts**: Cada entrada incluye un ejemplo del formato esperado
+4. **Evaluación de múltiples palabras**: Permite probar tantas palabras como sea necesario
+5. **Reutilización del autómata**: Opción de limpiar y definir nuevos autómatas sin reiniciar
 
 ## Validaciones Implementadas
 
